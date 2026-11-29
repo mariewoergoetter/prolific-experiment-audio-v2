@@ -41,7 +41,10 @@ function prepareAudio(options) {
 
   audio.oncanplaythrough = function () {
     console.log("loaded");
-    audio.play();
+    var playback = audio.play();
+    if (playback) playback.catch(function () {
+      status.text("Please press Play to listen to the sentence.");
+    });
   }
 
   audio.onplay = function () {
@@ -140,7 +143,7 @@ function make_slides(f) {
         audioId: "example1-audio",
         statusSelector: "#example1-audio-status",
         sliderSelector: "#ex1_slider",
-        src: "audio_examples/example_01.wav"
+        src: "audio/" + exp.example_voices[0] + "/EX01_neutral.wav"
       });
 
       $("#ex1_slider")
@@ -229,7 +232,7 @@ function make_slides(f) {
         audioId: "example2-audio",
         statusSelector: "#example2-audio-status",
         sliderSelector: "#ex2_slider",
-        src: "audio_examples/example_02.wav"
+        src: "audio/" + exp.example_voices[1] + "/EX02_neutral.wav"
       });
 
       $("#ex2_slider")
@@ -548,6 +551,7 @@ function make_slides(f) {
         variant: this.stim.Variant,
         filler_type: this.stim.FillerType || null,
 
+        voice: this.stim.Voice,
         audio_path: this.stim.AudioPath,
         audio_played: this.audioData.state.played,
         audio_finished: this.audioData.state.finished,
@@ -577,6 +581,7 @@ function make_slides(f) {
 
         c1_option: c1_option,
         score_rel_c1: score_rel_c1,
+        score_rel_C1: score_rel_c1,
 
         expected_key: expected_key,
         expected_option: expected_option,
@@ -650,6 +655,8 @@ function make_slides(f) {
 
     start: function () {
       exp.data = {
+        experiment_id: "audio_v2",
+        example_voices: exp.example_voices,
         trials: exp.data_trials,
         catch_trials: exp.catch_trials,
         system: exp.system,
@@ -692,15 +699,11 @@ function init() {
   if (
     !isNaN(condition) &&
     condition >= 1 &&
-    condition <= 15
+    condition <= 30
   ) {
     exp.list = condition;
   } else {
-    exp.list = _.sample([
-      1, 2, 3, 4, 5,
-      6, 7, 8, 9, 10,
-      11, 12, 13, 14, 15
-    ]);
+    exp.list = _.sample(_.range(1, 31));
   }
 
   /*
@@ -724,6 +727,17 @@ function init() {
     }
   );
 
+  // Randomly choose five clear and five nuanced fillers per voice.
+  var maleIds = _.shuffle(_.range(1, 11)).slice(0, 5)
+    .concat(_.shuffle(_.range(11, 21)).slice(0, 5));
+  fillers = fillers.filter(function (s) {
+    var male = maleIds.indexOf(Number(s.ItemID.slice(1))) !== -1;
+    return s.Voice === (male ? "male" : "female");
+  });
+  exp.example_voices = _.shuffle(["male", "female"]);
+  if (critical.length !== 10 || fillers.length !== 20) {
+    throw new Error("Incorrect trial counts");
+  }
   exp.stimuli = _.shuffle(
     critical.concat(fillers)
   );
