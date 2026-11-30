@@ -543,6 +543,8 @@ function make_slides(f) {
       exp.data_trials.push({
         slide_number_in_experiment: exp.phase,
         list_assigned: exp.list,
+        base_list: exp.base_list,
+        voice_configuration: exp.voice_configuration,
         item_list: this.stim.List,
 
         type: this.stim.Type,
@@ -661,6 +663,8 @@ function make_slides(f) {
         catch_trials: exp.catch_trials,
         system: exp.system,
         list_assigned: exp.list,
+        base_list: exp.base_list,
+        voice_configuration: exp.voice_configuration,
         subject_information: exp.subj_data,
 
         time_in_minutes:
@@ -699,12 +703,16 @@ function init() {
   if (
     !isNaN(condition) &&
     condition >= 1 &&
-    condition <= 30
+    condition <= 15
   ) {
-    exp.list = condition;
+    exp.base_list = condition;
   } else {
-    exp.list = _.sample(_.range(1, 31));
+    exp.base_list = _.sample(_.range(1, 16));
   }
+
+  // Randomly select complementary voice configuration.
+  exp.voice_configuration = Math.random() < 0.5 ? 0 : 1;
+  exp.list = exp.base_list + 15 * exp.voice_configuration;
 
   /*
    * Each participant receives:
