@@ -658,7 +658,8 @@ function make_slides(f) {
     start: function () {
       exp.data = {
         experiment_id: "audio_v2",
-        example_voices: exp.example_voices,
+        example1_voice: exp.example_voices[0],
+        example2_voice: exp.example_voices[1],
         trials: exp.data_trials,
         catch_trials: exp.catch_trials,
         system: exp.system,
